@@ -269,6 +269,7 @@ async function handleRecord(e: Event) {
   try {
     const target = e.target as HTMLElement;
     const currentId = Number(target.dataset.id);
+    console.log(target);
     // if delete button is clicked
     if (target.tagName === "svg") {
       const { data } = await restaurantsAPI.deleteRecord(currentId);

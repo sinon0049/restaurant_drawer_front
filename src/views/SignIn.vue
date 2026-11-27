@@ -137,6 +137,8 @@ async function signIn() {
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       swalAlert.errorMsg("Invalid email or password.");
+    } else if (axios.isAxiosError(error) && error.response?.status === 400) {
+      swalAlert.errorMsg("Invalid email format.");
     }
   }
 }

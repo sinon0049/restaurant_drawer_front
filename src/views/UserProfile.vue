@@ -420,6 +420,9 @@ async function updatePassword() {
     swalAlert.successMsg(data.message);
   } catch (error) {
     console.log(error);
+    if (axios.isAxiosError(error) && error.response?.data.status === "error") {
+      swalAlert.errorMsg(error.response.data.message);
+    }
   }
 }
 </script>
