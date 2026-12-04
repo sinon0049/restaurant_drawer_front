@@ -39,7 +39,7 @@ const firebaseConfig = {
 };
 initializeApp(firebaseConfig);
 
-const boostrap = async() => {
+const boostrap = async () => {
   try {
     const { data } = await usersAPI.getCsrftoken();
     setCsrfToken(data.csrfToken);
@@ -56,4 +56,3 @@ const boostrap = async() => {
 };
 
 boostrap();
-

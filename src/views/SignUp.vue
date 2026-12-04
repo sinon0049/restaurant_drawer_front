@@ -112,7 +112,8 @@ async function signUp() {
       return swalAlert.errorMsg("Please type your name.");
     if (!signUpData.email.trim())
       return swalAlert.errorMsg("Please type your email.");
-    if (!isEmail(signUpData.email)) return swalAlert.errorMsg("Invalid email.");
+    if (!isEmail(signUpData.email))
+      return swalAlert.errorMsg("Invalid email format.");
     if (!signUpData.password)
       return swalAlert.errorMsg("Please type your password.");
     if (!signUpData.confirmPassword)

@@ -297,6 +297,7 @@ import { reactive } from "vue";
 import type { UpdatedPassword } from "env";
 import { swalAlert } from "@/utils/swalAlert";
 import isEmail from "validator/es/lib/isEmail";
+import axios from "axios";
 
 const store = userStore();
 const editStatus = reactive({
@@ -348,12 +349,14 @@ async function commitEdit() {
       email: store.profile.email,
       name: store.profile.name,
     });
-    if (data.status !== "success") return console.log(data.message);
     // enable button and close input after receiving response
     editStatus.currentEditing = "";
     swalAlert.successMsg(data.message);
   } catch (error) {
     console.log(error);
+    if (axios.isAxiosError(error) && error.response?.status === 409) {
+      swalAlert.errorMsg(error.response.data.message);
+    }
   } finally {
     editStatus.isEditCommited = false;
   }
@@ -417,6 +420,9 @@ async function updatePassword() {
     swalAlert.successMsg(data.message);
   } catch (error) {
     console.log(error);
+    if (axios.isAxiosError(error) && error.response?.data.status === "error") {
+      swalAlert.errorMsg(error.response.data.message);
+    }
   }
 }
 </script>

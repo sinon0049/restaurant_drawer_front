@@ -214,6 +214,7 @@ import { Loader } from "@googlemaps/js-api-loader";
 import { onMounted, reactive, ref } from "vue";
 import { restaurantsAPI } from "@/apis/restaurant";
 import { swalAlert } from "@/utils/swalAlert";
+import axios from "axios";
 
 //Map initializer
 const loader = new Loader({
@@ -303,6 +304,10 @@ async function drawRandomRestaurant() {
     }
   } catch (error) {
     console.log(error);
+    if (axios.isAxiosError(error) && error.response?.status === 429) {
+      swalAlert.errorMsg("Please try later.");
+      return;
+    }
   } finally {
     isProcessing.value = false;
   }
