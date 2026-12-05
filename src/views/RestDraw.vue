@@ -1,15 +1,7 @@
 <template>
   <div class="container">
-    <div
-      id="map"
-      class="map"
-      :class="{ mapDrawed: isDetailDisplaying === true }"
-    ></div>
-    <div
-      class="rest-detail"
-      :class="{ detailDrawed: isDetailDisplaying === true }"
-    >
-      <div class="r-container">
+    <div class="map-control">
+      <div class="radius-container">
         <span>Radius(meter)</span>
         <input
           type="number"
@@ -29,19 +21,20 @@
         id="locate"
         @click="getCurrentLocation"
       />
-      <img
-        :src="restaurant.photo"
-        alt=""
-        :class="{ imgDisplaying: isDetailDisplaying === true }"
-      />
-      <div
-        class="detail-container"
-        :class="{ detailDisplaying: isDetailDisplaying === true }"
-      >
-        <span>Name:&nbsp;&nbsp;{{ restaurant.name }}</span>
-        <span>Address:&nbsp;&nbsp;{{ restaurant.addr }}</span>
-        <span>Rating:&nbsp;&nbsp;{{ restaurant.rating }}</span>
-        <span>Phone:&nbsp;&nbsp;{{ restaurant.phone }}</span>
+    </div>
+    <div id="map" class="map"></div>
+    <div
+      class="rest-detail"
+      :class="{ isVisible: isDetailDisplaying === true }"
+    >
+      <div class="content-container">
+        <img :src="restaurant.photo" alt="" />
+        <div class="detail-container">
+          <span>Name:&nbsp;&nbsp;{{ restaurant.name }}</span>
+          <span>Address:&nbsp;&nbsp;{{ restaurant.addr }}</span>
+          <span>Rating:&nbsp;&nbsp;{{ restaurant.rating }}</span>
+          <span>Phone:&nbsp;&nbsp;{{ restaurant.phone }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -56,153 +49,139 @@
     transform: rotate(360deg);
   }
 }
+
 .container {
   height: calc(100% - 3rem);
   position: relative;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+
   .map {
     height: 100%;
     width: 100%;
-    transition: height 0.3s ease-in-out;
   }
+
   .rest-detail {
-    height: 0;
-    width: 100%;
+    border-radius: 8px;
+    position: absolute;
     background-color: #282a35;
-    transition: height 0.3s ease-in-out;
-    display: flex;
-    flex-direction: row;
-    position: relative;
-    img {
-      width: 50%;
-      margin: 1rem 0.5rem;
-      object-fit: cover;
-      display: none;
+    opacity: 0;
+    visibility: hidden;
+    box-sizing: border-box;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+
+    @media (max-width: 767px) {
+      transform: translateY(20px);
+      left: 10%;
+      bottom: 10%;
+      width: 80%;
     }
-    .detail-container {
-      display: none;
+
+    @media (min-width: 768px) {
+      top: 16px;
+      right: 16px;
+      width: 30%;
+      transform: translateX(20px);
+    }
+
+    .content-container {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px;
+      gap: 16px;
+      display: flex;
       flex-direction: column;
-      width: 90%;
-      margin: 1rem auto 0 auto;
-      color: white;
-      span {
-        margin-bottom: 0.5rem;
+
+      img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+
+      .detail-container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        color: white;
+        gap: 10px;
       }
     }
-    .imgDisplaying {
-      display: block;
-    }
-    .detailDisplaying {
-      display: flex;
-    }
   }
-  #draw {
-    z-index: 10;
-    color: white;
-    background-color: #20222a;
+
+  .map-control {
     position: absolute;
-    top: -60px;
-    left: 10px;
-    width: 100px;
-    height: 50px;
-    font-size: 20px;
-    border-radius: 5px;
-    box-shadow: 2px 2px 3px #696969;
-    &:hover {
-      cursor: pointer;
+    z-index: 10;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    #draw {
+      color: white;
+      background-color: #20222a;
+      width: 100px;
+      height: 50px;
+      font-size: 20px;
+      border-radius: 5px;
+
+      &:hover {
+        cursor: pointer;
+      }
+
+      &:disabled {
+        cursor: wait;
+      }
     }
-    &:disabled {
-      cursor: wait;
-    }
+
     .spinner {
-      margin: 0 auto;
       width: 20px;
       height: 20px;
+      margin: auto;
       border: 5px white solid;
       border-radius: 50%;
       border-top: 5px solid #82e0f3;
       animation: rotation 1s linear infinite;
     }
-  }
-  #locate {
-    width: 30px;
-    height: 30px;
-    text-align: center;
-    line-height: 50px;
-    z-index: 10;
-    color: white;
-    background-color: #20222a;
-    position: absolute;
-    top: -50px;
-    right: 20px;
-    border-radius: 50%;
-    box-shadow: 2px 2px 3px #696969;
-    &:hover {
-      cursor: pointer;
-    }
-  }
-  .r-container {
-    color: white;
-    span {
-      display: block;
-    }
-    width: fit-content;
-    padding: 0 5px;
-    border-radius: 5px;
-    height: 50px;
-    background-color: #20222a;
-    position: absolute;
-    top: -60px;
-    left: 130px;
-  }
-  .mapDrawed {
-    height: 60%;
-  }
-  .detailDrawed {
-    height: 40%;
-  }
-}
 
-@media screen and (min-width: 768px) {
-  .container {
-    flex-direction: row;
-    .map {
-      height: 100%;
-      transition: width 0.3s ease-in-out;
-    }
-    .rest-detail {
-      height: 100%;
-      width: 0%;
-      transition: width 0.3s ease-in-out;
-      flex-direction: column;
-      img {
-        width: 90%;
-        aspect-ratio: 1/0.7;
-      }
-      #locate {
-        top: unset;
-        right: unset;
-        bottom: 20px;
-        left: -60px;
-      }
-      #draw {
-        top: unset;
-        right: unset;
-        bottom: 8px;
-        left: -180px;
-      }
-      .r-container {
-        top: unset;
-        bottom: 8px;
-        left: -370px;
+    #locate {
+      width: 30px;
+      height: 30px;
+      color: white;
+      background-color: #20222a;
+      border-radius: 50%;
+      box-shadow: 2px 2px 3px #696969;
+
+      &:hover {
+        cursor: pointer;
       }
     }
-    .mapDrawed {
-      width: 70%;
+
+    .radius-container {
+      color: white;
+      width: fit-content;
+      padding: 0 5px;
+      border-radius: 5px;
+      height: 50px;
+      background-color: #20222a;
+
+      span {
+        display: block;
+      }
     }
-    .detailDrawed {
-      width: 30%;
+  }
+
+  .isVisible {
+    opacity: 1;
+    visibility: visible;
+
+    @media (max-width: 767px) {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      transform: translateX(0);
     }
   }
 }
