@@ -14,6 +14,8 @@ import {
   faFloppyDisk,
   faX,
   faDice,
+  faAnglesRight,
+  faAnglesLeft
 } from "@fortawesome/free-solid-svg-icons";
 import { faFacebook, faGoogle } from "@fortawesome/free-brands-svg-icons";
 library.add(
@@ -22,7 +24,9 @@ library.add(
   faX,
   faFacebook,
   faGoogle,
-  faDice
+  faDice,
+  faAnglesRight,
+  faAnglesLeft
 );
 
 // firebase config
