@@ -234,7 +234,7 @@
 
 <script lang="ts" setup>
 import { restaurantsAPI } from "@/apis/restaurant";
-import type { RestaurantRecord } from "env";
+import type { RestaurantRecord } from "../types/restaurants";
 import { computed, onBeforeMount, reactive, ref } from "vue";
 import dayjs from "dayjs";
 import { swalAlert } from "@/utils/swalAlert";

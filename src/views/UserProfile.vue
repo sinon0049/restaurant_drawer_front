@@ -294,7 +294,7 @@
 import { usersAPI } from "@/apis/user";
 import { userStore } from "@/stores/user";
 import { reactive } from "vue";
-import type { UpdatedPassword } from "env";
+import type { UpdatedPassword } from "../types/users";
 import { swalAlert } from "@/utils/swalAlert";
 import isEmail from "validator/es/lib/isEmail";
 import axios from "axios";

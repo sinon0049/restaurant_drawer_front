@@ -4,7 +4,7 @@ import type {
   SignUpData,
   UpdatedProfile,
   UpdatedPassword,
-} from "env";
+} from "../types/users";
 
 export const usersAPI = {
   signIn: function (payLoad: SignInData) {

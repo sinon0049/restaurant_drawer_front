@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { reactive } from "vue";
-import type { OAuthUserData } from "env";
+import type { OAuthUserData } from "../types/users";
 
 export const userStore = defineStore("userStore", () => {
   const defaultProfile: OAuthUserData = {
