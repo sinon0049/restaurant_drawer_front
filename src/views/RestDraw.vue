@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <div class="map-control">
+    <div class="map-control" v-show="isMapLoaded">
       <div class="draw-container">
         <div class="radius-container">
           <div class="radius-input-container">
@@ -40,7 +40,7 @@
         @click="getCurrentLocation"
       />
     </div>
-    <div id="map" class="map"></div>
+    <div id="map" class="map" ref="mapEl"></div>
     <div
       class="rest-detail"
       :class="{
@@ -272,18 +272,12 @@
 
 <script lang="ts" setup>
 /* global google: readonly */
-import { Loader } from "@googlemaps/js-api-loader";
+import { loadMaps } from "@/utils/mapLoader";
 import { onMounted, reactive, ref } from "vue";
 import { restaurantsAPI } from "@/apis/restaurant";
 import { swalAlert } from "@/utils/swalAlert";
 import axios from "axios";
 
-//Map initializer
-const loader = new Loader({
-  apiKey: import.meta.env.VITE_APIKEY,
-  version: "weekly",
-  libraries: ["places"],
-});
 const restaurant = reactive({
   lat: 0,
   lng: 0,
@@ -300,49 +294,21 @@ const location_user = reactive({
 const isDetailDisplaying = ref(false);
 const isDrawed = ref(false);
 const isProcessing = ref(false);
+const isMapLoaded = ref(false);
 const radius = ref(500);
-loader.load();
+const mapEl = ref<HTMLDivElement | null>(null);
 
 let map: google.maps.Map;
 let marker: google.maps.Marker;
 let circle: google.maps.Circle;
-//let placesService: google.maps.places.PlacesService;
 
 function getCurrentLocation() {
-  const mapEl = document.getElementById("map") as HTMLDivElement;
   navigator.geolocation.getCurrentPosition((pos) => {
     location_user.lat = pos.coords.latitude;
     location_user.lng = pos.coords.longitude;
-
-    //init map
-    if (mapEl) {
-      if (!map) {
-        map = new google.maps.Map(mapEl, {
-          center: location_user,
-          zoom: 17,
-          disableDefaultUI: true,
-        });
-        //init marker
-        marker = new google.maps.Marker({
-          position: location_user,
-          map: map,
-        });
-        //init circle
-        circle = new google.maps.Circle({
-          map: map,
-          center: location_user,
-          radius: radius.value,
-          strokeWeight: 1.5,
-          strokeColor: "#1ed0f4",
-          fillColor: "#82e0f3",
-        });
-      } else {
-        //smoothly move map if user click locate button
-        map.panTo(location_user);
-        circle.setCenter(location_user);
-        marker.setPosition(location_user);
-      }
-    }
+    map.panTo(location_user);
+    circle.setCenter(location_user);
+    marker.setPosition(location_user);
   });
 }
 
@@ -386,5 +352,45 @@ function toggleDetail() {
   return;
 }
 
-onMounted(() => getCurrentLocation());
+function initializeMap() {
+  const container = mapEl.value;
+  if (!container) {
+    console.error("Map container was not mounted.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition((pos) => {
+    location_user.lat = pos.coords.latitude;
+    location_user.lng = pos.coords.longitude;
+    map = new google.maps.Map(container, {
+      center: location_user,
+      zoom: 17,
+      disableDefaultUI: true,
+    });
+
+    marker = new google.maps.Marker({
+      position: location_user,
+      map: map,
+    });
+
+    circle = new google.maps.Circle({
+      map: map,
+      center: location_user,
+      radius: radius.value,
+      strokeWeight: 1.5,
+      strokeColor: "#1ed0f4",
+      fillColor: "#82e0f3",
+    });
+    isMapLoaded.value = true;
+  });
+}
+
+onMounted(async () => {
+  try {
+    await loadMaps();
+    initializeMap();
+  } catch (error) {
+    console.log(error);
+  }
+});
 </script>
