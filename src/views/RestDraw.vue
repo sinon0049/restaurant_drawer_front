@@ -1,21 +1,29 @@
 <template>
   <div class="container">
     <div class="map-control">
-      <div class="radius-container">
-        <span>Radius(meter)</span>
-        <input
-          type="number"
-          name="radius"
-          id="radius"
-          min="0"
-          v-model="radius"
-          @input="zoomCircle"
-        />
+      <div class="draw-container">
+        <div class="radius-container">
+          <div class="radius-input-container">
+            <span>Radius(meter): </span>
+            <input
+              type="number"
+              name="radius-input"
+              id="radius"
+              min="1"
+              max="5000"
+              v-model.number="radius"
+              @input="zoomCircle"
+            />
+          </div>
+          <div class="radius-slider">
+            <input type="range" min="1" max="5000" v-model.number="radius" @input="zoomCircle">
+          </div>
+        </div>
+        <button @click="drawRandomRestaurant" id="draw" :disabled="isProcessing">
+          <fa-icon icon="dice" v-if="!isProcessing" />
+          <div class="spinner" v-else></div>
+        </button>
       </div>
-      <button @click="drawRandomRestaurant" id="draw" :disabled="isProcessing">
-        <fa-icon icon="dice" v-if="!isProcessing" />
-        <div class="spinner" v-else></div>
-      </button>
       <fa-icon
         icon="location-crosshairs"
         id="locate"
@@ -25,8 +33,16 @@
     <div id="map" class="map"></div>
     <div
       class="rest-detail"
-      :class="{ isVisible: isDetailDisplaying === true }"
+      :class="{ isVisible: isDrawed && isDetailDisplaying, isHidden: isDrawed && !isDetailDisplaying }"
     >
+      <div class="toggle">
+        <button v-show="isDetailDisplaying" @click="toggleDetail">
+          <fa-icon icon="angles-right" class="toggle-icon"/>
+        </button>
+        <button v-show="!isDetailDisplaying" @click="toggleDetail">
+          <fa-icon icon="angles-left" class="toggle-icon"/>
+        </button>
+      </div>
       <div class="content-container">
         <img :src="restaurant.photo" alt="" />
         <div class="detail-container">
@@ -67,20 +83,60 @@
     opacity: 0;
     visibility: hidden;
     box-sizing: border-box;
+    transform: translateX(20px);
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+    top: 50px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+
+    &.isVisible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    &.isHidden {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(calc(100% - 30px));
+    }
 
     @media (max-width: 767px) {
-      transform: translateY(20px);
-      left: 10%;
-      bottom: 10%;
       width: 80%;
     }
 
-    @media (min-width: 768px) {
-      top: 16px;
-      right: 16px;
+    @media (min-width: 768px) {  
       width: 30%;
-      transform: translateX(20px);
+
+      &.isHidden {
+        transform: translateX(0);
+      }
+
+      .toggle {
+        display: none;
+      }
+    }
+
+    
+
+    .toggle {
+      width: 30px;
+      @media (min-width: 768px) {
+        display: none;
+      }
+
+      button {
+        background-color: #282a35;
+        border: none;
+
+        .toggle-icon {
+          width: 20px;
+          height: 25px;
+          border-radius: 50%;
+          color: white;
+        }
+      }
     }
 
     .content-container {
@@ -118,23 +174,6 @@
     gap: 12px;
     align-items: center;
 
-    #draw {
-      color: white;
-      background-color: #20222a;
-      width: 100px;
-      height: 50px;
-      font-size: 20px;
-      border-radius: 5px;
-
-      &:hover {
-        cursor: pointer;
-      }
-
-      &:disabled {
-        cursor: wait;
-      }
-    }
-
     .spinner {
       width: 20px;
       height: 20px;
@@ -157,31 +196,64 @@
         cursor: pointer;
       }
     }
-
-    .radius-container {
-      color: white;
-      width: fit-content;
-      padding: 0 5px;
-      border-radius: 5px;
-      height: 50px;
+    .draw-container {
       background-color: #20222a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 5px;
+      gap: 5px;
+      border-radius: 10px;
 
-      span {
-        display: block;
+      .radius-container {
+        color: white;
+        width: fit-content;
+        padding: 8px 5px;
+        border-radius: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+
+        .radius-input-container {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          span {
+            display: block;
+          }
+          
+          #radius {
+            width: 50px;
+            text-align: center;
+            appearance: textfield;
+            -moz-appearance: textfield;
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+              -webkit-appearance: none;
+              margin: 0;
+            }
+          }
+        }
       }
-    }
-  }
 
-  .isVisible {
-    opacity: 1;
-    visibility: visible;
+      #draw {
+        color: white;
+        background-color: #20222a;
+        width: 80px;
+        height: 80px;
+        font-size: 20px;
+        border-radius: 50%;
 
-    @media (max-width: 767px) {
-      transform: translateY(0);
-    }
+        &:hover {
+          cursor: pointer;
+        }
 
-    @media (min-width: 768px) {
-      transform: translateX(0);
+        &:disabled {
+          cursor: wait;
+        }
+      }
     }
   }
 }
@@ -215,6 +287,7 @@ const location_user = reactive({
   lng: 0,
 });
 const isDetailDisplaying = ref(false);
+const isDrawed = ref(false)
 const isProcessing = ref(false);
 const radius = ref(500);
 loader.load();
@@ -279,6 +352,7 @@ async function drawRandomRestaurant() {
       Object.assign(restaurant, data.restaurant);
       marker.setPosition(restaurant);
       map.panTo(restaurant);
+      isDrawed.value = true;
       isDetailDisplaying.value = true;
     }
   } catch (error) {
@@ -294,6 +368,11 @@ async function drawRandomRestaurant() {
 
 function zoomCircle() {
   return circle.setRadius(radius.value);
+}
+
+function toggleDetail() {
+  isDetailDisplaying.value = !isDetailDisplaying.value;
+  return;
 }
 
 onMounted(() => getCurrentLocation());
