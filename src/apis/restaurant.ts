@@ -1,5 +1,8 @@
 import { apiInstance } from "@/utils/apiInstance";
-import type { drawRestaurantRequest, NewRestaurant } from "env";
+import type {
+  DrawRestaurantRequest,
+  NewRestaurant,
+} from "../types/restaurants";
 
 export const restaurantsAPI = {
   createRecord: function (payLoad: NewRestaurant) {
@@ -11,7 +14,7 @@ export const restaurantsAPI = {
   deleteRecord: function (restaurantId: number) {
     return apiInstance.delete(`/restaurants/${restaurantId}`);
   },
-  drawRandomRestaurant: function (request: drawRestaurantRequest) {
+  drawRandomRestaurant: function (request: DrawRestaurantRequest) {
     return apiInstance.post("/restaurants/draw", request);
   },
 };
