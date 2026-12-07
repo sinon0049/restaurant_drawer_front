@@ -15,7 +15,7 @@ import {
   faX,
   faDice,
   faAnglesRight,
-  faAnglesLeft
+  faAnglesLeft,
 } from "@fortawesome/free-solid-svg-icons";
 import { faFacebook, faGoogle } from "@fortawesome/free-brands-svg-icons";
 library.add(

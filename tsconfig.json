@@ -7,7 +7,7 @@
       "@/*": ["./src/*"]
     },
     "types": ["facebook-js-sdk"],
-    "ignoreDeprecations": "5.0",
+    "ignoreDeprecations": "5.0"
   },
 
   "references": [

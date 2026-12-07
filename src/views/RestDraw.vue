@@ -16,10 +16,20 @@
             />
           </div>
           <div class="radius-slider">
-            <input type="range" min="1" max="5000" v-model.number="radius" @input="zoomCircle">
+            <input
+              type="range"
+              min="1"
+              max="5000"
+              v-model.number="radius"
+              @input="zoomCircle"
+            />
           </div>
         </div>
-        <button @click="drawRandomRestaurant" id="draw" :disabled="isProcessing">
+        <button
+          @click="drawRandomRestaurant"
+          id="draw"
+          :disabled="isProcessing"
+        >
           <fa-icon icon="dice" v-if="!isProcessing" />
           <div class="spinner" v-else></div>
         </button>
@@ -33,14 +43,17 @@
     <div id="map" class="map"></div>
     <div
       class="rest-detail"
-      :class="{ isVisible: isDrawed && isDetailDisplaying, isHidden: isDrawed && !isDetailDisplaying }"
+      :class="{
+        isVisible: isDrawed && isDetailDisplaying,
+        isHidden: isDrawed && !isDetailDisplaying,
+      }"
     >
       <div class="toggle">
         <button v-show="isDetailDisplaying" @click="toggleDetail">
-          <fa-icon icon="angles-right" class="toggle-icon"/>
+          <fa-icon icon="angles-right" class="toggle-icon" />
         </button>
         <button v-show="!isDetailDisplaying" @click="toggleDetail">
-          <fa-icon icon="angles-left" class="toggle-icon"/>
+          <fa-icon icon="angles-left" class="toggle-icon" />
         </button>
       </div>
       <div class="content-container">
@@ -106,7 +119,7 @@
       width: 80%;
     }
 
-    @media (min-width: 768px) {  
+    @media (min-width: 768px) {
       width: 30%;
 
       &.isHidden {
@@ -117,8 +130,6 @@
         display: none;
       }
     }
-
-    
 
     .toggle {
       width: 30px;
@@ -222,7 +233,7 @@
           span {
             display: block;
           }
-          
+
           #radius {
             width: 50px;
             text-align: center;
@@ -287,7 +298,7 @@ const location_user = reactive({
   lng: 0,
 });
 const isDetailDisplaying = ref(false);
-const isDrawed = ref(false)
+const isDrawed = ref(false);
 const isProcessing = ref(false);
 const radius = ref(500);
 loader.load();
